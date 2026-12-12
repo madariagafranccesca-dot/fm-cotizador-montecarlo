@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "fecha": "2026-10-19T16:40",
+  "proyecto_id": "COT-002",
+  "entradas": {
+    "n": 120,
+    "a": 3,
+    "m": 6,
+    "b": 20,
+    "p": 0.25,
+    "r": 15,
+    "tarifa": 25000,
+    "N": 10000,
+    "semilla": 42,
+    "urgencia": "normal"
+  },
+  "resultados": {
+    "horas": {
+      "p50": 26.835885000732926,
+      "p80": 27.987024451770033,
+      "p90": 28.59773400407115
+    },
+    "precio": {
+      "p50": 670897,
+      "p80": 699676,
+      "p90": 714943
+    }
+  },
+  "horas_reales": 31,
+  "notas": "Mayoría de actas manuscritas y fotos con sombra."
+}

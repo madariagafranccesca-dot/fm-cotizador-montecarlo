@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "fecha": "2026-10-05T10:15",
+  "proyecto_id": "COT-001",
+  "entradas": {
+    "n": 200,
+    "a": 3,
+    "m": 6,
+    "b": 20,
+    "p": 0.25,
+    "r": 15,
+    "tarifa": 25000,
+    "N": 10000,
+    "semilla": 42,
+    "urgencia": "normal"
+  },
+  "resultados": {
+    "horas": {
+      "p50": 44.76691131469473,
+      "p80": 46.26003951400455,
+      "p90": 47.025436007689365
+    },
+    "precio": {
+      "p50": 1119173,
+      "p80": 1156501,
+      "p90": 1175636
+    }
+  },
+  "horas_reales": 49.5,
+  "notas": "Lote mixto; varias actas manuscritas con correcciones."
+}
