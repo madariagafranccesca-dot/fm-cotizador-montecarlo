@@ -1,0 +1,59 @@
+# Cotizador Monte Carlo · F&M FlowModel
+
+Calculadora web que estima las **horas** y el **precio** de un servicio de procesamiento de documentos mediante **simulación Monte Carlo**. Es un sitio 100 % estático: todo el cálculo ocurre en el navegador y no se envía ningún dato a servidores.
+
+> **Los valores de ejemplo precargados son ficticios.** No corresponden a ningún cliente ni cotización real.
+
+## Qué hace
+
+A partir de:
+
+- número de documentos,
+- minutos por documento (mínimo, más probable y máximo),
+- porcentaje de documentos que requieren revisión humana y minutos por revisión,
+- tarifa en CLP por hora,
+- número de simulaciones y semilla,
+
+la calculadora simula muchas veces el trabajo total. En cada simulación, el tiempo de cada documento sigue una distribución **triangular** y cada documento requiere revisión con una probabilidad fija (**Bernoulli**). Luego muestra:
+
+- un histograma de horas totales (40 intervalos),
+- los percentiles **P50, P80 y P90** de horas y de precio,
+- una recomendación de cotizar al **P80**.
+
+Los precios son **valores netos, sin IVA**. Con la misma entrada y la misma semilla se obtienen siempre los mismos resultados.
+
+El modelo matemático completo está descrito en [`CLAUDE.md`](CLAUDE.md) (sección 5).
+
+## Ejecutar las pruebas
+
+Requiere [Node.js](https://nodejs.org/) LTS (solo como herramienta de desarrollo; el sitio publicado no lo necesita). No hay dependencias que instalar.
+
+```bash
+node --test
+```
+
+Las pruebas incluyen la verificación de la media: con el caso de referencia, la media simulada debe diferir menos de 1 % de la media teórica (2.683,33 minutos ≈ 44,72 horas).
+
+## Abrir el sitio en local
+
+El sitio usa módulos de JavaScript (ES modules), que los navegadores no cargan desde `file://`. Levanta un servidor estático en la raíz del repositorio:
+
+```bash
+python3 -m http.server 8000
+```
+
+y abre <http://localhost:8000/> en el navegador.
+
+## Publicación
+
+El sitio se publica con **GitHub Pages** desde la rama `main` (raíz del repositorio). Solo se despliega lo que se fusiona a `main` después de pasar las pruebas automáticas (GitHub Actions ejecuta `node --test` en cada Pull Request y en cada push a `main`).
+
+## Estructura
+
+```
+index.html          formulario y resultados
+css/styles.css      estilos
+src/                núcleo de cálculo (sin DOM) e interfaz
+tests/              pruebas con node --test
+.github/workflows/  integración continua
+```
