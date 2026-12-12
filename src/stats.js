@@ -44,3 +44,17 @@ export function summarize(values) {
     p90: percentileSorted(sorted, 0.9),
   };
 }
+
+// Percentil en que cae un valor `x` dentro de una muestra: fracción de los
+// valores que son ≤ x, en [0, 1]. Es la inversa empírica del criterio de
+// percentiles (ceil(q · N) − 1): si x < mínimo devuelve 0, si x ≥ máximo
+// devuelve 1, y para cualquier q se cumple x ≥ Pq ⇔ percentileRank(x) ≥ q.
+export function percentileRank(values, x) {
+  if (values.length === 0) throw new Error('percentileRank: conjunto vacío');
+  if (typeof x !== 'number' || !Number.isFinite(x)) {
+    throw new Error('percentileRank: x debe ser un número finito');
+  }
+  let count = 0;
+  for (let i = 0; i < values.length; i++) if (values[i] <= x) count++;
+  return count / values.length;
+}
