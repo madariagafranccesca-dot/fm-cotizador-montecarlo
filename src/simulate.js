@@ -2,7 +2,7 @@
 
 import { mulberry32, SEED_MAX } from './rng.js';
 import { sampleTriangular, triangularMean } from './triangular.js';
-import { priceFromHours, hoursFromMinutes } from './pricing.js';
+import { priceFromHours, hoursFromMinutes, URGENCIAS } from './pricing.js';
 
 export const N_MIN = 1000;
 export const N_MAX = 100000;
@@ -50,6 +50,12 @@ export function validateInputsDetailed(input) {
     add(['semilla'], 'La semilla debe ser un entero entre 0 y 4.294.967.295.');
   }
 
+  // `urgencia` es opcional: si no viene, se considera 'normal'.
+  const urgencia = input?.urgencia;
+  if (urgencia !== undefined && !URGENCIAS.includes(urgencia)) {
+    add(['urgencia'], 'La urgencia debe ser «normal» o «urgente».');
+  }
+
   return errors;
 }
 
@@ -66,6 +72,8 @@ export function theoreticalMeanMinutes({ n, a, m, b, p, r }) {
 // Ejecuta N simulaciones. Lanza un error si las entradas no son válidas.
 // Orden de muestreo por documento: primero T_i, luego R_i (necesario para
 // la reproducibilidad exacta con la misma semilla).
+// La urgencia solo multiplica el precio; no consume números aleatorios,
+// así que minutos y horas son idénticos en modo normal y urgente.
 export function simulate(input) {
   const errors = validateInputs(input);
   if (errors.length > 0) {
@@ -73,7 +81,7 @@ export function simulate(input) {
     err.validationErrors = errors;
     throw err;
   }
-  const { n, a, m, b, p, r, tarifa, N, semilla } = input;
+  const { n, a, m, b, p, r, tarifa, N, semilla, urgencia = 'normal' } = input;
   const rng = mulberry32(semilla);
 
   const minutes = new Float64Array(N);
@@ -88,7 +96,7 @@ export function simulate(input) {
     }
     minutes[s] = total;
     hours[s] = hoursFromMinutes(total);
-    prices[s] = priceFromHours(hours[s], tarifa);
+    prices[s] = priceFromHours(hours[s], tarifa, urgencia);
   }
 
   return { minutes, hours, prices };
