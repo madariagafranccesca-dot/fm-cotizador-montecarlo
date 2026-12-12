@@ -75,6 +75,15 @@
           </div>
         </fieldset>
 
+        <fieldset>
+          <legend>Urgencia</legend>
+          <label for="f-urgencia">Tipo de servicio</label>
+          <select id="f-urgencia" name="urgencia" required>
+            <option value="normal">Normal</option>
+            <option value="urgente">Urgente (precio +30 %)</option>
+          </select>
+        </fieldset>
+
         <div id="errors" class="errors" role="alert" hidden>
           <p>Revisa los siguientes datos:</p>
           <ul id="error-list"></ul>
@@ -109,6 +118,7 @@
         </tbody>
       </table>
       <p class="vat-note">Valores netos, sin IVA.</p>
+      <p id="urgency-note" class="urgency-note" hidden></p>
 
       <h3>Distribución de horas totales</h3>
       <canvas id="histogram" class="histogram" role="img" aria-label="Histograma de horas totales simuladas"></canvas>
