@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { simulate, validateInputs, validateInputsDetailed, theoreticalMeanMinutes } from '../src/simulate.js';
-import { mean } from '../src/stats.js';
+import { mean, summarize } from '../src/stats.js';
 import { DEFAULTS } from '../src/defaults.js';
 
 // Caso de referencia (CLAUDE.md, secciones 7 y 8).
@@ -126,4 +126,69 @@ test('validateInputsDetailed: indica los campos involucrados', () => {
   const e3 = validateInputsDetailed({ ...REF, b: NaN, tarifa: -5 });
   assert.deepEqual(e3.map((e) => e.fields), [['b'], ['tarifa']]);
   assert.ok(e3.every((e) => typeof e.message === 'string' && e.message.length > 0));
+});
+
+// --- Urgencia (CLAUDE.md, secciones 5 y 8) ---
+
+const URGENTE = { ...REF, urgencia: 'urgente' };
+
+test('URGENCIA: con el caso de referencia, P80 del precio urgente = 1,3 × P80 normal', (t) => {
+  const normal = simulate(REF);
+  const urgente = simulate(URGENTE);
+  const cN = summarize(normal.prices);
+  const cU = summarize(urgente.prices);
+  const hN = summarize(normal.hours);
+  t.diagnostic(`P80 normal  = ${cN.p80} CLP`);
+  t.diagnostic(`P80 urgente = ${cU.p80} CLP (razón ${(cU.p80 / cN.p80).toFixed(6)})`);
+  // Cada precio se redondea al peso, así que la diferencia con 1,3 × P80 normal
+  // es a lo más 0,5 + 1,3 · 0,5 = 1,15 pesos.
+  assert.ok(Math.abs(cU.p80 - 1.3 * cN.p80) <= 1.15, `${cU.p80} vs ${1.3 * cN.p80}`);
+  assert.ok(Math.abs(cU.p80 / cN.p80 - 1.3) < 1e-5);
+  // Valor exacto: el P80 urgente es el P80 de horas × tarifa × 1,3 redondeado.
+  assert.equal(cU.p80, Math.round(hN.p80 * REF.tarifa * 1.3));
+  // Lo mismo vale para P50 y P90.
+  for (const q of ['p50', 'p90']) {
+    assert.ok(Math.abs(cU[q] - 1.3 * cN[q]) <= 1.15, q);
+  }
+});
+
+test('URGENCIA: las horas y los minutos no cambian (misma semilla)', () => {
+  const normal = simulate({ ...REF, N: 2000 });
+  const urgente = simulate({ ...URGENTE, N: 2000 });
+  assert.deepEqual(urgente.minutes, normal.minutes);
+  assert.deepEqual(urgente.hours, normal.hours);
+  assert.notDeepEqual(urgente.prices, normal.prices);
+});
+
+test('URGENCIA: cada precio urgente es horas × tarifa × 1,3 redondeado', () => {
+  const { hours, prices } = simulate({ ...URGENTE, N: 1000 });
+  for (let i = 0; i < 1000; i++) {
+    assert.equal(prices[i], Math.round(hours[i] * REF.tarifa * 1.3));
+  }
+});
+
+test('URGENCIA: precio urgente medio ≈ 1,3 × precio esperado teórico (< 1 %)', () => {
+  const { prices } = simulate(URGENTE);
+  const esperado = (theoreticalMeanMinutes(REF) / 60) * REF.tarifa * 1.3;
+  assert.ok(Math.abs(mean(prices) - esperado) / esperado < 0.01);
+});
+
+test('URGENCIA: sin el campo `urgencia` el resultado es idéntico a "normal"', () => {
+  const { urgencia, ...sinUrgencia } = REF;
+  assert.equal(urgencia, 'normal');
+  const r1 = simulate({ ...sinUrgencia, N: 2000 });
+  const r2 = simulate({ ...REF, N: 2000 });
+  assert.deepEqual(r1.prices, r2.prices);
+  assert.deepEqual(validateInputs(sinUrgencia), []);
+});
+
+test('URGENCIA: validación de la urgencia', () => {
+  assert.deepEqual(validateInputs(URGENTE), []);
+  for (const malo of ['express', '', 'Urgente', true, 1, null]) {
+    const errores = validateInputsDetailed({ ...REF, urgencia: malo });
+    assert.equal(errores.length, 1, `sin error para ${JSON.stringify(malo)}`);
+    assert.deepEqual(errores[0].fields, ['urgencia']);
+    assert.match(errores[0].message, /urgencia debe ser «normal» o «urgente»/);
+  }
+  assert.throws(() => simulate({ ...REF, urgencia: 'express' }), /urgencia/);
 });

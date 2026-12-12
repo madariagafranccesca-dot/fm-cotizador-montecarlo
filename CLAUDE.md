@@ -75,18 +75,22 @@ Entradas:
 - `tarifa`: CLP por hora (`≥ 0`).
 - `N`: número de simulaciones (entero entre 1.000 y 100.000; por defecto 10.000).
 - `semilla`: entero; mismo input + misma semilla = mismos resultados exactos.
+- `urgencia`: `'normal'` o `'urgente'` (opcional; si no se indica, `'normal'`).
 
 Cálculo por simulación:
 - Tiempo de cada documento: `T_i ~ Triangular(a, m, b)`.
 - Revisión: `R_i ~ Bernoulli(p)` independiente por documento.
 - Minutos totales: `M = Σ (T_i + R_i · r)`, para `i = 1..n`.
 - Horas: `H = M / 60`.
-- Precio: `Precio = H · tarifa`, redondeado al peso entero.
+- Factor de urgencia: `f = 1` si es normal; `f = 1,3` si es urgente (recargo de 30 %).
+- Precio: `Precio = H · tarifa · f`, redondeado al peso entero.
+- La urgencia **solo afecta al precio**: no cambia `T_i`, `R_i`, `M` ni `H`, ni consume números aleatorios (con la misma semilla, las horas son idénticas en modo normal y urgente).
+- Como el factor es constante y positivo, el orden de los resultados no cambia: Pq(precio urgente) = 1,3 · Pq(precio normal), salvo el redondeo al peso (diferencia ≤ 1,15 CLP).
 
 Media teórica:
 - Minutos: `E[M] = n · [ (a + m + b) / 3 + p · r ]`.
 - Horas: `E[M] / 60`.
-- Precio esperado: `E[H] · tarifa`.
+- Precio esperado: `E[H] · tarifa · f`.
 
 Percentiles:
 - Ordenar ascendentemente los `N` resultados.
@@ -100,8 +104,14 @@ Validación: si algún input no cumple sus restricciones, mostrar un mensaje cla
 1. Histograma de horas totales (40 intervalos de igual ancho).
 2. P50, P80 y P90 de **horas** y de **precio**.
 3. Precio con la aclaración visible junto a él: **"Valores netos, sin IVA."**
+   - **Urgencia:** selector Normal / Urgente en el formulario. Si es urgente, la tabla y la recomendación muestran el precio con recargo y aparece, junto al precio, la línea:
+     > "Servicio urgente: los precios incluyen un recargo de 30 % sobre el precio normal (P80 normal: {precio P80 normal} CLP). Las horas no cambian."
+
+     Si es normal, esa línea no se muestra.
 4. Una frase fija de recomendación:
    > "Recomendamos cotizar al P80: {horas} horas, equivalentes a {precio} CLP. Valores netos, sin IVA."
+
+   Con urgencia, `{precio}` es el P80 del precio urgente; la frase no cambia.
 
 Formato numérico: es-CL (separador de miles con punto, decimales con coma; precio en pesos enteros).
 
@@ -116,8 +126,11 @@ Formato numérico: es-CL (separador de miles con punto, decimales con coma; prec
 | Tarifa | 25.000 CLP/h |
 | Simulaciones (`N`) | 10.000 |
 | Semilla | 42 |
+| Urgencia | Normal |
 
 Referencia teórica con estos valores: **E[M] = 2.683,33 min ≈ 44,72 h**. Esta es también el caso de prueba automática de referencia.
+
+Con los mismos valores y urgencia **Urgente**, las horas son las mismas y el precio se multiplica por 1,3: la prueba automática verifica que el P80 del precio urgente sea 1,3 veces el P80 del precio normal.
 
 ## 8. Pruebas (obligatorias)
 

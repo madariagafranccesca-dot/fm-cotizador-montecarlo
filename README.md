@@ -12,6 +12,7 @@ A partir de:
 - minutos por documento (mínimo, más probable y máximo),
 - porcentaje de documentos que requieren revisión humana y minutos por revisión,
 - tarifa en CLP por hora,
+- urgencia del servicio (**normal** o **urgente**),
 - número de simulaciones y semilla,
 
 la calculadora simula muchas veces el trabajo total. En cada simulación, el tiempo de cada documento sigue una distribución **triangular** y cada documento requiere revisión con una probabilidad fija (**Bernoulli**). Luego muestra:
@@ -19,6 +20,8 @@ la calculadora simula muchas veces el trabajo total. En cada simulación, el tie
 - un histograma de horas totales (40 intervalos),
 - los percentiles **P50, P80 y P90** de horas y de precio,
 - una recomendación de cotizar al **P80**.
+
+Si el servicio es **urgente**, el precio sube un **30 %** (las horas no cambian) y junto al precio aparece una línea que explica el recargo e indica el P80 del precio normal como referencia.
 
 Los precios son **valores netos, sin IVA**. Con la misma entrada y la misma semilla se obtienen siempre los mismos resultados.
 
@@ -32,7 +35,7 @@ Requiere [Node.js](https://nodejs.org/) LTS (solo como herramienta de desarrollo
 node --test
 ```
 
-Las pruebas incluyen la verificación de la media: con el caso de referencia, la media simulada debe diferir menos de 1 % de la media teórica (2.683,33 minutos ≈ 44,72 horas).
+Las pruebas incluyen la verificación de la media: con el caso de referencia, la media simulada debe diferir menos de 1 % de la media teórica (2.683,33 minutos ≈ 44,72 horas). También verifican la regla de urgencia: con el mismo caso, el P80 del precio urgente es 1,3 veces el P80 del precio normal y las horas no cambian.
 
 ## Abrir el sitio en local
 

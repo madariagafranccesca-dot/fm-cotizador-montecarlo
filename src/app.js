@@ -2,11 +2,14 @@
 
 import { DEFAULTS } from './defaults.js';
 import { simulate, validateInputsDetailed } from './simulate.js';
+import { priceFromHours, URGENCY_SURCHARGE } from './pricing.js';
 import { summarize } from './stats.js';
 import { formatHours, formatCLP, formatNumber } from './format.js';
 import { drawHistogram } from './chart.js';
 
 const FIELDS = ['n', 'a', 'm', 'b', 'p', 'r', 'tarifa', 'N', 'semilla'];
+// Campos que no son numéricos (se leen como texto).
+const ALL_FIELDS = [...FIELDS, 'urgencia'];
 
 const $ = (id) => document.getElementById(id);
 const form = $('quote-form');
@@ -24,6 +27,7 @@ function fillDefaults() {
     const value = key === 'p' ? DEFAULTS.p * 100 : DEFAULTS[key];
     $(`f-${key}`).value = String(value);
   }
+  $('f-urgencia').value = DEFAULTS.urgencia;
 }
 
 // Lee los campos como números; un campo vacío o no numérico queda como NaN.
@@ -33,6 +37,7 @@ function readInputs() {
     const v = $(`f-${key}`).valueAsNumber;
     input[key] = key === 'p' ? v / 100 : v;
   }
+  input.urgencia = $('f-urgencia').value;
   return input;
 }
 
@@ -67,6 +72,20 @@ function render(input, hours, prices) {
     `Recomendamos cotizar al P80: ${formatHours(h.p80)} horas, equivalentes a ${formatCLP(c.p80)} CLP. Valores netos, sin IVA.`,
   );
 
+  // Línea que explica el recargo, junto al precio (solo si es urgente).
+  const note = $('urgency-note');
+  if (input.urgencia === 'urgente') {
+    const pct = formatNumber(URGENCY_SURCHARGE * 100);
+    const p80Normal = priceFromHours(h.p80, input.tarifa, 'normal');
+    note.textContent =
+      `Servicio urgente: los precios incluyen un recargo de ${pct} % sobre el precio normal ` +
+      `(P80 normal: ${formatCLP(p80Normal)} CLP). Las horas no cambian.`;
+    note.hidden = false;
+  } else {
+    note.textContent = '';
+    note.hidden = true;
+  }
+
   setText(
     'sim-info',
     `${formatNumber(input.N)} simulaciones · semilla ${input.semilla} · 40 intervalos. ` +
@@ -93,7 +112,7 @@ function draw() {
 
 function markInvalid(detailed) {
   const invalid = new Set(detailed.flatMap((e) => e.fields));
-  for (const key of FIELDS) {
+  for (const key of ALL_FIELDS) {
     $(`f-${key}`).setAttribute('aria-invalid', invalid.has(key) ? 'true' : 'false');
   }
 }
@@ -117,7 +136,7 @@ form.addEventListener('submit', onSubmit);
 $('reset-btn').addEventListener('click', () => {
   fillDefaults();
   showErrors([]);
-  for (const key of FIELDS) $(`f-${key}`).setAttribute('aria-invalid', 'false');
+  for (const key of ALL_FIELDS) $(`f-${key}`).setAttribute('aria-invalid', 'false');
 });
 
 let resizeTimer = null;

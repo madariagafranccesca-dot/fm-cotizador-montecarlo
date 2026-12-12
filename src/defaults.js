@@ -11,4 +11,5 @@ export const DEFAULTS = Object.freeze({
   tarifa: 25000,   // CLP por hora
   N: 10000,        // simulaciones
   semilla: 42,
+  urgencia: 'normal', // 'normal' | 'urgente' (urgente: precio +30 %)
 });
