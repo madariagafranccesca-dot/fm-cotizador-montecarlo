@@ -179,3 +179,7 @@ button.secondary:hover { background: var(--highlight); }
   font-size: 0.85rem;
   padding-top: 1rem;
 }
+
+/* Bitácora */
+.export-actions { margin-top: 1rem; }
+.note.error-text { color: var(--error-text); font-weight: 600; }

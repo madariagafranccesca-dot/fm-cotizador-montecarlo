@@ -84,6 +84,13 @@
           </select>
         </fieldset>
 
+        <fieldset>
+          <legend>Bitácora</legend>
+          <label for="f-proyecto">Código de proyecto (opcional)</label>
+          <input id="f-proyecto" name="proyecto_id" type="text" maxlength="32" autocomplete="off" spellcheck="false" placeholder="COT-001" aria-describedby="proyecto-hint">
+          <p id="proyecto-hint" class="note">Código interno, p. ej. COT-001. No escribas nombres de clientes ni datos personales.</p>
+        </fieldset>
+
         <div id="errors" class="errors" role="alert" hidden>
           <p>Revisa los siguientes datos:</p>
           <ul id="error-list"></ul>
@@ -119,6 +126,11 @@
       </table>
       <p class="vat-note">Valores netos, sin IVA.</p>
       <p id="urgency-note" class="urgency-note" hidden></p>
+
+      <div class="actions export-actions">
+        <button type="button" id="export-btn" class="secondary">Exportar bitácora (JSON)</button>
+      </div>
+      <p id="export-msg" class="note" role="status"></p>
 
       <h3>Distribución de horas totales</h3>
       <canvas id="histogram" class="histogram" role="img" aria-label="Histograma de horas totales simuladas"></canvas>
