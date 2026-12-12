@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Cotizador Monte Carlo · F&amp;M FlowModel</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>Cotizador Monte Carlo</h1>
+    <p class="subtitle">F&amp;M FlowModel · Estimación de horas y precio para procesamiento de documentos</p>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="form-title">
+      <h2 id="form-title">Parámetros</h2>
+      <form id="quote-form" novalidate>
+        <fieldset>
+          <legend>Volumen</legend>
+          <label for="f-n">Número de documentos</label>
+          <input id="f-n" name="n" type="number" min="1" step="1" inputmode="numeric" required>
+        </fieldset>
+
+        <fieldset>
+          <legend>Minutos por documento</legend>
+          <div class="row-3">
+            <div>
+              <label for="f-a">Mínimo</label>
+              <input id="f-a" name="a" type="number" min="0" step="any" inputmode="decimal" required>
+            </div>
+            <div>
+              <label for="f-m">Más probable</label>
+              <input id="f-m" name="m" type="number" min="0" step="any" inputmode="decimal" required>
+            </div>
+            <div>
+              <label for="f-b">Máximo</label>
+              <input id="f-b" name="b" type="number" min="0" step="any" inputmode="decimal" required>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Revisión humana</legend>
+          <div class="row-2">
+            <div>
+              <label for="f-p">Documentos revisados (%)</label>
+              <input id="f-p" name="p" type="number" min="0" max="100" step="any" inputmode="decimal" required>
+            </div>
+            <div>
+              <label for="f-r">Minutos por revisión</label>
+              <input id="f-r" name="r" type="number" min="0" step="any" inputmode="decimal" required>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Precio y simulación</legend>
+          <div class="row-3">
+            <div>
+              <label for="f-tarifa">Tarifa (CLP/hora)</label>
+              <input id="f-tarifa" name="tarifa" type="number" min="0" step="any" inputmode="decimal" required>
+            </div>
+            <div>
+              <label for="f-N">Simulaciones</label>
+              <input id="f-N" name="N" type="number" min="1000" max="100000" step="1" inputmode="numeric" required>
+            </div>
+            <div>
+              <label for="f-semilla">Semilla</label>
+              <input id="f-semilla" name="semilla" type="number" min="0" step="1" inputmode="numeric" required>
+            </div>
+          </div>
+        </fieldset>
+
+        <div id="errors" class="errors" role="alert" hidden>
+          <p>Revisa los siguientes datos:</p>
+          <ul id="error-list"></ul>
+        </div>
+
+        <div class="actions">
+          <button type="submit">Simular</button>
+          <button type="button" id="reset-btn" class="secondary">Restaurar valores de ejemplo</button>
+        </div>
+        <p class="note">Los valores precargados son ficticios.</p>
+      </form>
+    </section>
+
+    <section id="results" class="card" aria-labelledby="results-title" hidden>
+      <h2 id="results-title">Resultados</h2>
+
+      <p id="recommendation" class="recommendation"></p>
+
+      <table class="percentiles">
+        <caption>Percentiles de la simulación</caption>
+        <thead>
+          <tr>
+            <th scope="col">Percentil</th>
+            <th scope="col">Horas</th>
+            <th scope="col">Precio (CLP)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">P50</th><td id="h-p50"></td><td id="c-p50"></td></tr>
+          <tr class="highlight"><th scope="row">P80</th><td id="h-p80"></td><td id="c-p80"></td></tr>
+          <tr><th scope="row">P90</th><td id="h-p90"></td><td id="c-p90"></td></tr>
+        </tbody>
+      </table>
+      <p class="vat-note">Valores netos, sin IVA.</p>
+
+      <h3>Distribución de horas totales</h3>
+      <canvas id="histogram" class="histogram" role="img" aria-label="Histograma de horas totales simuladas"></canvas>
+      <p id="sim-info" class="note"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Cálculo realizado íntegramente en su navegador. No se envían datos a ningún servidor.</p>
+  </footer>
+</body>
+</html>
