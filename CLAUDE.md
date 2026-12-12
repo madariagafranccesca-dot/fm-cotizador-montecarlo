@@ -48,14 +48,19 @@ src/
   rng.js          # generador pseudoaleatorio con semilla (mulberry32)
   triangular.js   # muestreo de distribución triangular (inversa de la CDF)
   simulate.js     # simulación Monte Carlo pura, sin DOM
-  stats.js        # media, percentiles
+  stats.js        # media, percentiles, percentil de un valor (percentileRank)
   pricing.js      # horas → precio CLP
   format.js       # formato es-CL
   chart.js        # histograma en canvas
   app.js          # UI: lee formulario, llama al núcleo, pinta resultados
   defaults.js     # valores de ejemplo ficticios
+  bitacora.js     # bitácora de cotización: armado, validación y análisis (sin DOM)
 tests/
   *.test.js
+logs/
+  README.md       # esquema de la bitácora y reglas de privacidad
+  cotizacion-*.json  # bitácoras con códigos ficticios
+  analisis/       # informes AAAA-MM-DD.md
 .github/
   workflows/
     test.yml
@@ -112,6 +117,8 @@ Validación: si algún input no cumple sus restricciones, mostrar un mensaje cla
    > "Recomendamos cotizar al P80: {horas} horas, equivalentes a {precio} CLP. Valores netos, sin IVA."
 
    Con urgencia, `{precio}` es el P80 del precio urgente; la frase no cambia.
+5. Botón **"Exportar bitácora (JSON)"** junto a los resultados. Descarga `cotizacion-AAAA-MM-DD-HHMM.json` (hora local) con la última simulación mostrada, según el esquema de `logs/README.md` (versión 1): `version`, `fecha`, `proyecto_id`, `entradas` (`n, a, m, b, p, r, tarifa, N, semilla, urgencia`; `p` como fracción), `resultados` (P50/P80/P90 de horas y precio), `horas_reales: null` y `notas: ""`.
+   - El campo opcional **"Código de proyecto"** del formulario llena `proyecto_id`. Solo admite letras sin tilde, números y guiones (máx. 32), p. ej. `COT-001`; nunca nombres de clientes. Un código inválido impide exportar, pero no impide simular.
 
 Formato numérico: es-CL (separador de miles con punto, decimales con coma; precio en pesos enteros).
 
@@ -171,3 +178,14 @@ Con los mismos valores y urgencia **Urgente**, las horas son las mismas y el pre
 - No añadir frameworks, bundlers, transpiladores ni dependencias CDN sin aprobación explícita.
 - No cambiar la semilla por defecto, los valores de ejemplo ni la frase de recomendación sin pedirlo.
 - No cambiar la distribución del modelo (triangular + Bernoulli) sin actualizar la sección 5 y la prueba de media.
+
+## 12. Análisis de bitácoras
+
+Reglas para cuando se pida analizar `logs/`:
+
+- **Privacidad primero.** Si una bitácora contiene nombres de clientes, personas, RUT, correos o cualquier dato real identificable, detenerse y aplicar la sección 1: no repetir el dato en informes, commits ni PRs, y avisar al responsable.
+- **Solo bitácoras completas.** Usar únicamente las bitácoras válidas (`validateBitacora` sin errores) con `horas_reales` numérico. Las que tengan `horas_reales: null` se excluyen, y el informe indica cuántas se excluyeron y por qué.
+- **Percentil de cada proyecto.** Para cada bitácora, re-simular con sus mismas `entradas` y `semilla` y calcular en qué percentil de esa simulación cayeron las horas reales: `analizarBitacora(bitacora)` de `src/bitacora.js` (usa `percentileRank`: fracción de simulaciones con horas ≤ horas reales). Si `reproducible` es `false`, los resultados guardados no coinciden con el modelo actual: informarlo y no ocultarlo.
+- **Criterio de subestimación.** Un proyecto supera su P80 si sus horas reales son mayores que el P80 re-simulado. Si **más del 20 %** de los proyectos analizados supera su P80, el modelo **subestima**: proponer qué parámetro ajustar (`a`, `m`, `b`, `p` o `r`) y con qué evidencia (p. ej. el patrón de los percentiles, la razón horas reales / media teórica, las `notas`, el efecto del cambio propuesto al re-simular las bitácoras). Con pocas bitácoras, señalar que la evidencia es débil.
+- **Informe.** Escribir el informe en `logs/analisis/AAAA-MM-DD.md` (fecha del análisis) con: bitácoras usadas y excluidas, tabla `proyecto_id` · horas reales · P80 · percentil · supera P80, proporción que supera el P80, conclusión y propuesta. Solo códigos ficticios; sin datos personales.
+- **Cambios por PR, sin aplicarlos solos.** Proponer los cambios en un Pull Request (sección 9). **No** modificar `src/defaults.js`, la semilla ni el modelo sin aprobación explícita del responsable; si se aprueba un cambio del modelo, actualizar también las secciones 5 y 7 y la prueba de media (sección 11).

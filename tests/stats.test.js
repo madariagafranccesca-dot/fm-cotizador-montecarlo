@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mean, percentile, percentileSorted, percentileIndex, sortedCopy, summarize } from '../src/stats.js';
+import { mean, percentile, percentileSorted, percentileIndex, percentileRank, sortedCopy, summarize } from '../src/stats.js';
 
 test('mean: valores conocidos', () => {
   assert.equal(mean([1, 2, 3, 4]), 2.5);
@@ -47,4 +47,27 @@ test('sortedCopy: orden numérico ascendente', () => {
 test('summarize: media y P50/P80/P90', () => {
   const s = summarize([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   assert.deepEqual(s, { mean: 5.5, p50: 5, p80: 8, p90: 9 });
+});
+
+test('percentileRank: fracción de valores ≤ x en conjuntos pequeños', () => {
+  const v = [10, 1, 9, 2, 8, 3, 7, 4, 6, 5]; // 1..10 desordenado
+  assert.equal(percentileRank(v, 0), 0);
+  assert.equal(percentileRank(v, 1), 0.1);
+  assert.equal(percentileRank(v, 5.5), 0.5);
+  assert.equal(percentileRank(v, 8), 0.8);
+  assert.equal(percentileRank(v, 10), 1);
+  assert.equal(percentileRank(v, 99), 1);
+  assert.equal(percentileRank([2, 2, 2, 5], 2), 0.75); // empates cuentan como ≤
+  assert.equal(percentileRank(Float64Array.from([3, 1, 2]), 2), 2 / 3);
+  assert.throws(() => percentileRank([], 1));
+  assert.throws(() => percentileRank([1, 2], NaN));
+});
+
+test('percentileRank: coherente con percentile (x ≥ Pq ⇔ rango ≥ q)', () => {
+  const v = Array.from({ length: 37 }, (_, i) => (i * 7919) % 101); // valores distintos
+  for (const q of [0.5, 0.8, 0.9]) {
+    const pq = percentile(v, q);
+    assert.ok(percentileRank(v, pq) >= q);
+    assert.ok(percentileRank(v, pq - 1e-9) < q);
+  }
 });

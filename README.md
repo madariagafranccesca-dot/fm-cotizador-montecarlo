@@ -27,6 +27,10 @@ Los precios son **valores netos, sin IVA**. Con la misma entrada y la misma semi
 
 El modelo matemático completo está descrito en [`CLAUDE.md`](CLAUDE.md) (sección 5).
 
+## Bitácoras de cotización
+
+Tras simular, el botón **«Exportar bitácora (JSON)»** descarga un archivo `cotizacion-AAAA-MM-DD-HHMM.json` con las entradas y los percentiles de la cotización. El campo opcional **«Código de proyecto»** (p. ej. `COT-001`) identifica la bitácora; usa siempre códigos internos ficticios, nunca nombres de clientes. Al terminar el proyecto se completan las `horas_reales` y las bitácoras se usan para evaluar si el modelo subestima o sobreestima. El esquema y las instrucciones están en [`logs/README.md`](logs/README.md).
+
 ## Ejecutar las pruebas
 
 Requiere [Node.js](https://nodejs.org/) LTS (solo como herramienta de desarrollo; el sitio publicado no lo necesita). No hay dependencias que instalar.
@@ -58,5 +62,6 @@ index.html          formulario y resultados
 css/styles.css      estilos
 src/                núcleo de cálculo (sin DOM) e interfaz
 tests/              pruebas con node --test
+logs/               bitácoras de cotización (solo códigos ficticios) e informes de análisis
 .github/workflows/  integración continua
 ```
